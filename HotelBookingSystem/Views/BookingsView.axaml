@@ -1,0 +1,176 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:HotelsManager.ViewModels"
+             x:Class="HotelsManager.Views.BookingsView"
+             x:DataType="vm:BookingsViewModel">
+  <ScrollViewer VerticalScrollBarVisibility="Auto">
+    <StackPanel Spacing="16">
+      <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="10">
+        <TextBlock Text="Список броней" Classes="h2" VerticalAlignment="Center" />
+        <Border Grid.Column="1" Classes="badge soft" VerticalAlignment="Center">
+          <TextBlock Text="{Binding SummaryText}" />
+        </Border>
+        <ComboBox Grid.Column="2"
+                  Width="180"
+                  ItemsSource="{Binding StatusFilters}"
+                  SelectedItem="{Binding SelectedStatusFilter, Mode=TwoWay}">
+          <ComboBox.ItemTemplate>
+            <DataTemplate x:DataType="vm:BookingStatusOption">
+              <TextBlock Text="{Binding Title}" />
+            </DataTemplate>
+          </ComboBox.ItemTemplate>
+        </ComboBox>
+      </Grid>
+
+      <Border Classes="badge success" HorizontalAlignment="Left" IsVisible="{Binding ActionMessageIsSuccess}">
+        <TextBlock Text="{Binding ActionMessage}" />
+      </Border>
+
+      <Border Classes="badge danger" HorizontalAlignment="Left" IsVisible="{Binding ActionMessageIsError}">
+        <TextBlock Text="{Binding ActionMessage}" />
+      </Border>
+
+      <Grid ColumnDefinitions="1.5*,1*" ColumnSpacing="16">
+        <StackPanel Grid.Column="0" Spacing="12">
+          <ListBox Classes="booking-list"
+                   ItemsSource="{Binding Bookings}"
+                   SelectedItem="{Binding SelectedBooking, Mode=TwoWay}"
+                   IsVisible="{Binding !IsEmpty}">
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="vm:BookingCardViewModel">
+                <Border Classes="card booking-card" Margin="0,0,0,10">
+                  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                    <StackPanel Spacing="5">
+                      <TextBlock Text="{Binding GuestName}"
+                                 FontSize="15"
+                                 FontWeight="SemiBold"
+                                 TextWrapping="Wrap" />
+                      <TextBlock Text="{Binding RoomText}" Classes="muted" />
+                      <TextBlock Text="{Binding PeriodText}" Classes="muted" FontSize="12" />
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="1" Spacing="6" HorizontalAlignment="Right">
+                      <TextBlock Text="{Binding TotalText}"
+                                 FontSize="16"
+                                 FontWeight="SemiBold"
+                                 Foreground="{StaticResource AccentBrush}"
+                                 HorizontalAlignment="Right" />
+                      <Border Classes="badge success" IsVisible="{Binding IsConfirmed}">
+                        <TextBlock Text="Подтверждена" />
+                      </Border>
+                      <Border Classes="badge warning" IsVisible="{Binding IsCreated}">
+                        <TextBlock Text="Создана" />
+                      </Border>
+                      <Border Classes="badge danger" IsVisible="{Binding IsCancelled}">
+                        <TextBlock Text="Отменена" />
+                      </Border>
+                    </StackPanel>
+                  </Grid>
+                </Border>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+
+          <Border Classes="card" IsVisible="{Binding IsEmpty}">
+            <StackPanel Spacing="8" HorizontalAlignment="Center">
+              <TextBlock Text="Броней пока нет" Classes="h2" HorizontalAlignment="Center" />
+              <TextBlock Classes="muted"
+                         TextAlignment="Center"
+                         TextWrapping="Wrap"
+                         Text="Измените фильтр или создайте первую бронь в разделе «Поиск»." />
+            </StackPanel>
+          </Border>
+        </StackPanel>
+
+        <Border Grid.Column="1"
+                Classes="card"
+                VerticalAlignment="Top"
+                IsVisible="{Binding HasSelectedBooking}">
+          <StackPanel Spacing="14">
+            <Grid ColumnDefinitions="*,Auto">
+              <StackPanel Spacing="3">
+                <TextBlock Text="{Binding SelectedBooking.GuestName}"
+                           Classes="h2"
+                           TextWrapping="Wrap" />
+                <TextBlock Text="{Binding SelectedBooking.RoomText}" Classes="muted" />
+              </StackPanel>
+              <StackPanel Grid.Column="1" Spacing="5" HorizontalAlignment="Right">
+                <Border Classes="badge success" IsVisible="{Binding SelectedBooking.IsConfirmed}">
+                  <TextBlock Text="Подтверждена" />
+                </Border>
+                <Border Classes="badge warning" IsVisible="{Binding SelectedBooking.IsCreated}">
+                  <TextBlock Text="Создана" />
+                </Border>
+                <Border Classes="badge danger" IsVisible="{Binding SelectedBooking.IsCancelled}">
+                  <TextBlock Text="Отменена" />
+                </Border>
+              </StackPanel>
+            </Grid>
+
+            <StackPanel Spacing="3">
+              <TextBlock Text="Период проживания" Classes="muted" FontSize="12" />
+              <TextBlock Text="{Binding SelectedBooking.PeriodText}" />
+            </StackPanel>
+
+            <StackPanel Spacing="3">
+              <TextBlock Text="Контакты" Classes="muted" FontSize="12" />
+              <TextBlock Text="{Binding SelectedBooking.ContactText}" TextWrapping="Wrap" />
+              <TextBlock Text="{Binding SelectedBooking.CreatedText}" Classes="muted" FontSize="11" />
+            </StackPanel>
+
+            <Border Height="1" Background="{StaticResource BorderSoftBrush}" />
+
+            <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="6">
+              <TextBlock Text="Базовая стоимость" Classes="muted" FontSize="12" />
+              <TextBlock Grid.Column="1" Text="{Binding SelectedBooking.BaseTotalText}" HorizontalAlignment="Right" />
+
+              <TextBlock Grid.Row="1" Text="{Binding SelectedBooking.TariffText}" Classes="muted" FontSize="12" />
+              <TextBlock Grid.Row="1" Grid.Column="1"
+                         Text="{Binding SelectedBooking.TariffAdjustmentText}"
+                         Foreground="{StaticResource WarningBrush}"
+                         HorizontalAlignment="Right" />
+
+              <TextBlock Grid.Row="2" Text="{Binding SelectedBooking.DiscountText}" Classes="muted" FontSize="12" />
+              <TextBlock Grid.Row="2" Grid.Column="1"
+                         Text="{Binding SelectedBooking.DiscountAmountText}"
+                         Foreground="{StaticResource SuccessBrush}"
+                         HorizontalAlignment="Right" />
+
+              <TextBlock Grid.Row="3" Text="Итого" FontWeight="SemiBold" />
+              <TextBlock Grid.Row="3" Grid.Column="1"
+                         Text="{Binding SelectedBooking.TotalText}"
+                         FontSize="18"
+                         FontWeight="SemiBold"
+                         Foreground="{StaticResource AccentBrush}"
+                         HorizontalAlignment="Right" />
+            </Grid>
+
+            <Border Height="1" Background="{StaticResource BorderSoftBrush}" />
+
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <Button Classes="primary"
+                      Content="Подтвердить"
+                      Command="{Binding ConfirmCommand}" />
+              <Button Classes="secondary"
+                      Content="Отменить"
+                      Command="{Binding CancelCommand}" />
+            </StackPanel>
+          </StackPanel>
+        </Border>
+
+        <Border Grid.Column="1"
+                Classes="card"
+                VerticalAlignment="Top"
+                IsVisible="{Binding !HasSelectedBooking}">
+          <StackPanel Spacing="8" HorizontalAlignment="Center">
+            <TextBlock Text="Бронь не выбрана" Classes="h2" HorizontalAlignment="Center" />
+            <TextBlock Classes="muted"
+                       TextAlignment="Center"
+                       TextWrapping="Wrap"
+                       Text="Выберите бронь в списке, чтобы увидеть детали и действия." />
+          </StackPanel>
+        </Border>
+      </Grid>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

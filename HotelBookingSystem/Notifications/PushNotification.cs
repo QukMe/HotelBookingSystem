@@ -1,0 +1,28 @@
+using System;
+
+namespace HotelsManager
+{
+    public class PushNotification : INotification
+    {
+        private readonly NotificationLog _log;
+
+        public PushNotification(NotificationLog log)
+        {
+            _log = log ?? throw new ArgumentNullException(nameof(log));
+        }
+
+        public NotificationType Type => NotificationType.Push;
+
+        public bool Send(NotificationMessage message)
+        {
+            if (message is null)
+            {
+                throw new ArgumentNullException(nameof(message));
+            }
+
+            Console.WriteLine($"🔔 Push для {message.Recipient}: {message.Text}");
+            _log.Add(new NotificationLogEntry(Type, message));
+            return true;
+        }
+    }
+}

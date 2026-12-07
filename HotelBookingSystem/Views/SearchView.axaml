@@ -1,0 +1,111 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:HotelsManager.ViewModels"
+             xmlns:views="using:HotelsManager.Views"
+             x:Class="HotelsManager.Views.SearchView"
+             x:DataType="vm:SearchViewModel">
+  <ScrollViewer VerticalScrollBarVisibility="Auto">
+    <StackPanel Spacing="16">
+      <Border Classes="card">
+        <StackPanel Spacing="12">
+          <TextBlock Text="Критерии поиска" Classes="h2" />
+
+          <Grid ColumnDefinitions="3*,2*,2*" ColumnSpacing="12" RowDefinitions="Auto,Auto" RowSpacing="10">
+            <StackPanel Grid.Row="0" Grid.Column="0" Spacing="5">
+              <TextBlock Text="Тип номера" Classes="muted" FontSize="12" />
+              <ComboBox ItemsSource="{Binding RoomTypeOptions}"
+                        SelectedItem="{Binding SelectedType, Mode=TwoWay}"
+                        HorizontalAlignment="Stretch">
+                <ComboBox.ItemTemplate>
+                  <DataTemplate x:DataType="vm:RoomTypeOption">
+                    <TextBlock Text="{Binding Title}" />
+                  </DataTemplate>
+                </ComboBox.ItemTemplate>
+              </ComboBox>
+            </StackPanel>
+
+            <StackPanel Grid.Row="0" Grid.Column="1" Spacing="5">
+              <TextBlock Text="Гостей, не меньше" Classes="muted" FontSize="12" />
+              <TextBox Text="{Binding GuestsText, Mode=TwoWay}"
+                       Watermark="Например, 2" />
+            </StackPanel>
+
+            <StackPanel Grid.Row="0" Grid.Column="2" Spacing="5">
+              <TextBlock Text="Цена за ночь, до" Classes="muted" FontSize="12" />
+              <TextBox Text="{Binding MaxPriceText, Mode=TwoWay}"
+                       Watermark="Например, 6000" />
+            </StackPanel>
+
+            <StackPanel Grid.Row="1" Grid.Column="0" Spacing="5">
+              <TextBlock Text="Заезд" Classes="muted" FontSize="12" />
+              <DatePicker SelectedDate="{Binding CheckIn, Mode=TwoWay}"
+                          HorizontalAlignment="Stretch" />
+            </StackPanel>
+
+            <StackPanel Grid.Row="1" Grid.Column="1" Spacing="5">
+              <TextBlock Text="Выезд" Classes="muted" FontSize="12" />
+              <DatePicker SelectedDate="{Binding CheckOut, Mode=TwoWay}"
+                          HorizontalAlignment="Stretch" />
+            </StackPanel>
+
+            <StackPanel Grid.Row="1" Grid.Column="2"
+                        Orientation="Horizontal"
+                        Spacing="8"
+                        VerticalAlignment="Bottom"
+                        HorizontalAlignment="Right">
+              <Button Classes="primary" Content="Найти" Command="{Binding SearchCommand}" />
+              <Button Classes="secondary" Content="Сбросить" Command="{Binding ResetCommand}" />
+            </StackPanel>
+          </Grid>
+
+          <TextBlock Text="{Binding ValidationMessage}"
+                     IsVisible="{Binding HasValidationMessage}"
+                     Foreground="{StaticResource DangerBrush}"
+                     FontSize="12"
+                     TextWrapping="Wrap" />
+
+          <Border Classes="badge" HorizontalAlignment="Left" IsVisible="{Binding HasActionMessage}">
+            <TextBlock Text="{Binding ActionMessage}" />
+          </Border>
+        </StackPanel>
+      </Border>
+
+      <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding HasResults}">
+        <TextBlock Text="Доступные номера" Classes="h2" />
+        <TextBlock Grid.Column="1"
+                   Text="{Binding ResultsSummary}"
+                   Classes="muted"
+                   VerticalAlignment="Center" />
+      </Grid>
+
+      <ItemsControl ItemsSource="{Binding Results}" IsVisible="{Binding HasResults}">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate>
+            <WrapPanel />
+          </ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:RoomCardViewModel">
+            <views:RoomCardView />
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+
+      <Border Classes="card" IsVisible="{Binding IsEmpty}">
+        <StackPanel Spacing="10" HorizontalAlignment="Center">
+          <TextBlock Text="Ничего не найдено"
+                     Classes="h2"
+                     HorizontalAlignment="Center" />
+          <TextBlock Classes="muted"
+                     TextAlignment="Center"
+                     TextWrapping="Wrap"
+                     Text="Попробуйте изменить тип номера, количество гостей, цену или даты проживания." />
+          <Button Classes="secondary"
+                  Content="Сбросить фильтры"
+                  HorizontalAlignment="Center"
+                  Command="{Binding ResetCommand}" />
+        </StackPanel>
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

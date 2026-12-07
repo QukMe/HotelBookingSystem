@@ -1,0 +1,162 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:HotelsManager.ViewModels"
+        xmlns:views="using:HotelsManager.Views"
+        x:Class="HotelsManager.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Title="Система бронирования отелей"
+        Width="1180"
+        Height="780"
+        MinWidth="1000"
+        MinHeight="680"
+        WindowStartupLocation="CenterScreen">
+  <Grid ColumnDefinitions="250,*">
+    <Border Grid.Column="0"
+            Background="{StaticResource SurfaceBrush}"
+            BorderBrush="{StaticResource BorderSoftBrush}"
+            BorderThickness="0,0,1,0">
+      <Grid Margin="18,22" RowDefinitions="Auto,*,Auto">
+        <StackPanel Orientation="Horizontal" Spacing="12">
+          <Border Width="42"
+                  Height="42"
+                  CornerRadius="12"
+                  Background="{StaticResource AccentBrush}">
+            <TextBlock Text="A"
+                       FontSize="20"
+                       FontWeight="Bold"
+                       Foreground="White"
+                       HorizontalAlignment="Center"
+                       VerticalAlignment="Center" />
+          </Border>
+          <StackPanel VerticalAlignment="Center" Spacing="1">
+            <TextBlock Text="{Binding HotelName}" FontWeight="SemiBold" FontSize="15" />
+            <TextBlock Text="{Binding HotelSubtitle}" Classes="muted" FontSize="12" />
+          </StackPanel>
+        </StackPanel>
+
+        <ListBox Grid.Row="1"
+                 Classes="nav"
+                 Margin="0,24,0,0"
+                 ItemsSource="{Binding Sections}"
+                 SelectedItem="{Binding SelectedSection, Mode=TwoWay}">
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="vm:NavigationItem">
+              <StackPanel Orientation="Horizontal" Spacing="10">
+                <Border Width="28"
+                        Height="28"
+                        CornerRadius="8"
+                        Background="{StaticResource SurfaceMutedBrush}">
+                  <TextBlock Text="{Binding Icon}"
+                             FontSize="13"
+                             HorizontalAlignment="Center"
+                             VerticalAlignment="Center"
+                             Foreground="{StaticResource TextSecondaryBrush}" />
+                </Border>
+                <TextBlock Text="{Binding Title}"
+                           FontSize="14"
+                           VerticalAlignment="Center" />
+              </StackPanel>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+
+        <StackPanel Grid.Row="2" Spacing="10">
+          <Border Height="1" Background="{StaticResource BorderSoftBrush}" />
+          <Border Classes="badge soft" HorizontalAlignment="Left">
+            <TextBlock Text="Демо-режим" />
+          </Border>
+          <TextBlock Text="{Binding Today}" Classes="muted" FontSize="12" />
+          <TextBlock Text="Данные хранятся в памяти"
+                     Classes="muted"
+                     FontSize="11" />
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <Grid Grid.Column="1" RowDefinitions="Auto,Auto,*,Auto" Margin="28,24,28,16">
+      <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
+        <StackPanel Spacing="4">
+          <TextBlock Text="{Binding CurrentPage.Title}" Classes="h1" />
+          <TextBlock Text="{Binding CurrentPage.Subtitle}" Classes="muted" />
+        </StackPanel>
+        <Border Grid.Column="1" Classes="badge" VerticalAlignment="Top">
+          <TextBlock Text="Aurora Hotel" />
+        </Border>
+      </Grid>
+
+      <StackPanel Grid.Row="1" Spacing="10" Margin="0,16,0,0">
+        <Border Classes="badge success"
+                Padding="14,10"
+                IsVisible="{Binding HasSuccessMessage}">
+          <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+            <TextBlock Text="✓" FontWeight="Bold" VerticalAlignment="Center" />
+            <TextBlock Grid.Column="1"
+                       Text="{Binding SuccessMessage}"
+                       TextWrapping="Wrap"
+                       VerticalAlignment="Center"
+                       FontSize="12" />
+            <Button Grid.Column="2"
+                    Classes="secondary"
+                    Content="✕"
+                    Padding="9,4"
+                    Command="{Binding DismissMessageCommand}" />
+          </Grid>
+        </Border>
+
+        <Border Classes="badge danger"
+                Padding="14,10"
+                IsVisible="{Binding HasErrorMessage}">
+          <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+            <TextBlock Text="!" FontWeight="Bold" VerticalAlignment="Center" />
+            <TextBlock Grid.Column="1"
+                       Text="{Binding ErrorMessage}"
+                       TextWrapping="Wrap"
+                       VerticalAlignment="Center"
+                       FontSize="12" />
+            <Button Grid.Column="2"
+                    Classes="secondary"
+                    Content="✕"
+                    Padding="9,4"
+                    Command="{Binding DismissErrorCommand}" />
+          </Grid>
+        </Border>
+      </StackPanel>
+
+      <ContentControl Grid.Row="2"
+                      Margin="0,20,0,16"
+                      Content="{Binding CurrentPage}" />
+
+      <Border Grid.Row="3"
+              Background="{StaticResource SurfaceBrush}"
+              BorderBrush="{StaticResource BorderSoftBrush}"
+              BorderThickness="1"
+              CornerRadius="10"
+              Padding="14,9">
+        <Grid ColumnDefinitions="*,Auto">
+          <TextBlock Text="{Binding StatusText}" Classes="muted" FontSize="12" />
+          <TextBlock Grid.Column="1"
+                     Text="v1.0"
+                     Classes="muted"
+                     FontSize="12" />
+        </Grid>
+      </Border>
+
+      <Border Grid.Row="0"
+              Grid.RowSpan="4"
+              Background="#66000000"
+              Padding="32"
+              IsVisible="{Binding HasActiveBookingForm}">
+        <ContentControl Content="{Binding ActiveBookingForm}"
+                        HorizontalAlignment="Stretch"
+                        VerticalAlignment="Center"
+                        HorizontalContentAlignment="Stretch">
+          <ContentControl.ContentTemplate>
+            <DataTemplate x:DataType="vm:BookingFormViewModel">
+              <views:BookingFormView />
+            </DataTemplate>
+          </ContentControl.ContentTemplate>
+        </ContentControl>
+      </Border>
+    </Grid>
+  </Grid>
+</Window>

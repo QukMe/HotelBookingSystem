@@ -1,0 +1,76 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:HotelsManager.ViewModels"
+             x:Class="HotelsManager.Views.NotificationsView"
+             x:DataType="vm:NotificationsViewModel">
+  <ScrollViewer VerticalScrollBarVisibility="Auto">
+    <StackPanel Spacing="16">
+      <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="10">
+        <TextBlock Text="Журнал уведомлений" Classes="h2" VerticalAlignment="Center" />
+        <Border Grid.Column="1" Classes="badge soft" VerticalAlignment="Center">
+          <TextBlock Text="{Binding SummaryText}" />
+        </Border>
+        <ComboBox Grid.Column="2"
+                  Width="180"
+                  ItemsSource="{Binding ChannelOptions}"
+                  SelectedItem="{Binding SelectedChannel, Mode=TwoWay}">
+          <ComboBox.ItemTemplate>
+            <DataTemplate x:DataType="vm:NotificationChannelOption">
+              <TextBlock Text="{Binding Title}" />
+            </DataTemplate>
+          </ComboBox.ItemTemplate>
+        </ComboBox>
+      </Grid>
+
+      <ItemsControl ItemsSource="{Binding Entries}" IsVisible="{Binding !IsEmpty}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:NotificationEntryViewModel">
+            <Border Classes="card" Margin="0,0,0,10">
+              <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
+                <StackPanel Spacing="6">
+                  <Border Classes="badge"
+                          Classes.warning="{Binding IsSms}"
+                          Classes.success="{Binding IsPush}">
+                    <TextBlock Text="{Binding ChannelText}" />
+                  </Border>
+                  <Border Classes="badge soft">
+                    <TextBlock Text="{Binding EventText}" />
+                  </Border>
+                </StackPanel>
+
+                <StackPanel Grid.Column="1" Spacing="4">
+                  <TextBlock Text="{Binding Subject}"
+                             FontSize="14"
+                             FontWeight="SemiBold"
+                             TextWrapping="Wrap" />
+                  <TextBlock Text="{Binding Text}"
+                             Classes="muted"
+                             TextWrapping="Wrap" />
+                  <TextBlock Text="{Binding Recipient}"
+                             Classes="muted"
+                             FontSize="11" />
+                </StackPanel>
+
+                <TextBlock Grid.Column="2"
+                           Text="{Binding SentAtText}"
+                           Classes="muted"
+                           FontSize="11"
+                           VerticalAlignment="Top" />
+              </Grid>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+
+      <Border Classes="card" IsVisible="{Binding IsEmpty}">
+        <StackPanel Spacing="8" HorizontalAlignment="Center">
+          <TextBlock Text="Уведомлений нет" Classes="h2" HorizontalAlignment="Center" />
+          <TextBlock Classes="muted"
+                     TextAlignment="Center"
+                     TextWrapping="Wrap"
+                     Text="Измените фильтр канала или создайте бронь — события сразу появятся в журнале." />
+        </StackPanel>
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

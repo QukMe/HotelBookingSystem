@@ -1,0 +1,42 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:HotelsManager.ViewModels"
+             xmlns:views="using:HotelsManager.Views"
+             x:Class="HotelsManager.Views.RoomsView"
+             x:DataType="vm:RoomsViewModel">
+  <ScrollViewer VerticalScrollBarVisibility="Auto">
+    <StackPanel Spacing="16">
+      <Grid ColumnDefinitions="*,Auto">
+        <TextBlock Text="Номерной фонд" Classes="h2" />
+        <Border Grid.Column="1" Classes="badge soft" VerticalAlignment="Center">
+          <TextBlock Text="{Binding SummaryText}" />
+        </Border>
+      </Grid>
+
+      <ItemsControl ItemsSource="{Binding Rooms}" IsVisible="{Binding HasRooms}">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate>
+            <WrapPanel />
+          </ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:RoomCardViewModel">
+            <views:RoomCardView />
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+
+      <Border Classes="card" IsVisible="{Binding !HasRooms}">
+        <StackPanel Spacing="8" HorizontalAlignment="Center">
+          <TextBlock Text="Номеров пока нет"
+                     Classes="h2"
+                     HorizontalAlignment="Center" />
+          <TextBlock Classes="muted"
+                     TextAlignment="Center"
+                     TextWrapping="Wrap"
+                     Text="Добавьте номера в номерной фонд, чтобы они появились здесь и в поиске." />
+        </StackPanel>
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

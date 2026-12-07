@@ -1,0 +1,155 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:HotelsManager.ViewModels"
+             x:Class="HotelsManager.Views.DashboardView"
+             x:DataType="vm:DashboardViewModel">
+  <ScrollViewer VerticalScrollBarVisibility="Auto">
+    <StackPanel Spacing="18">
+      <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="14">
+        <Border Grid.Column="0" Classes="card stat">
+          <StackPanel Spacing="6">
+            <TextBlock Text="Всего номеров" Classes="muted" />
+            <TextBlock Text="{Binding TotalRooms}" Classes="stat-value" />
+          </StackPanel>
+        </Border>
+        <Border Grid.Column="1" Classes="card stat">
+          <StackPanel Spacing="6">
+            <TextBlock Text="Свободно" Classes="muted" />
+            <TextBlock Text="{Binding AvailableRooms}" Classes="stat-value" />
+          </StackPanel>
+        </Border>
+        <Border Grid.Column="2" Classes="card stat">
+          <StackPanel Spacing="6">
+            <TextBlock Text="Активные брони" Classes="muted" />
+            <TextBlock Text="{Binding ActiveBookings}" Classes="stat-value" />
+          </StackPanel>
+        </Border>
+        <Border Grid.Column="3" Classes="card stat">
+          <StackPanel Spacing="6">
+            <TextBlock Text="Выручка" Classes="muted" />
+            <TextBlock Text="{Binding RevenueText}" Classes="stat-value small" />
+          </StackPanel>
+        </Border>
+      </Grid>
+
+      <Border Classes="card">
+        <StackPanel Spacing="10">
+          <TextBlock Text="Добро пожаловать в панель управления" Classes="h2" />
+          <TextBlock Classes="muted"
+                     TextWrapping="Wrap"
+                     Text="Здесь собраны ключевые показатели отеля. Используйте меню слева, чтобы перейти к номерному фонду, поиску свободных номеров, бронированиям и журналу уведомлений." />
+          <StackPanel Orientation="Horizontal" Spacing="10">
+            <Border Classes="badge">
+              <TextBlock Text="Демо-данные" />
+            </Border>
+            <Border Classes="badge soft">
+              <TextBlock Text="Factory · Strategy · Observer" />
+            </Border>
+          </StackPanel>
+        </StackPanel>
+      </Border>
+
+      <Grid ColumnDefinitions="*,*" ColumnSpacing="14">
+        <Border Grid.Column="0" Classes="card">
+          <StackPanel Spacing="10">
+            <TextBlock Text="Состояние отеля" Classes="h2" />
+            <TextBlock Classes="muted"
+                       TextWrapping="Wrap"
+                       Text="Подтверждённые брони учитываются в выручке, а отменённые не блокируют номер и не попадают в расчёт активных броней." />
+            <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" RowSpacing="12" Margin="0,6,0,0">
+              <StackPanel Spacing="4">
+                <TextBlock Text="Подтверждено" Classes="muted" />
+                <TextBlock Text="{Binding ConfirmedBookings}" FontSize="20" FontWeight="SemiBold" />
+              </StackPanel>
+              <StackPanel Grid.Column="1" Spacing="4">
+                <TextBlock Text="Создано" Classes="muted" />
+                <TextBlock Text="{Binding CreatedBookings}" FontSize="20" FontWeight="SemiBold" />
+              </StackPanel>
+              <StackPanel Grid.Row="1" Spacing="4">
+                <TextBlock Text="Отменено" Classes="muted" />
+                <TextBlock Text="{Binding CancelledBookings}" FontSize="20" FontWeight="SemiBold" />
+              </StackPanel>
+              <StackPanel Grid.Row="1" Grid.Column="1" Spacing="4">
+                <TextBlock Text="Занято номеров" Classes="muted" />
+                <TextBlock Text="{Binding OccupiedRoomsText}" FontSize="20" FontWeight="SemiBold" />
+              </StackPanel>
+            </Grid>
+          </StackPanel>
+        </Border>
+
+        <Border Grid.Column="1" Classes="card">
+          <StackPanel Spacing="8">
+            <TextBlock Text="Ближайшие брони" Classes="h2" />
+
+            <ItemsControl ItemsSource="{Binding UpcomingBookings}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:BookingCardViewModel">
+                  <Border BorderBrush="{StaticResource BorderSoftBrush}"
+                          BorderThickness="0,0,0,1"
+                          Padding="0,8">
+                    <Grid ColumnDefinitions="*,Auto">
+                      <StackPanel Spacing="2">
+                        <TextBlock Text="{Binding GuestName}"
+                                   FontSize="13"
+                                   FontWeight="SemiBold"
+                                   TextWrapping="Wrap" />
+                        <TextBlock Text="{Binding RoomText}" Classes="muted" FontSize="12" />
+                        <TextBlock Text="{Binding PeriodText}" Classes="muted" FontSize="12" />
+                      </StackPanel>
+                      <StackPanel Grid.Column="1" Spacing="4" HorizontalAlignment="Right">
+                        <TextBlock Text="{Binding TotalText}" FontSize="13" FontWeight="SemiBold" />
+                        <Border Classes="badge success" IsVisible="{Binding IsConfirmed}">
+                          <TextBlock Text="Подтверждена" />
+                        </Border>
+                        <Border Classes="badge warning" IsVisible="{Binding IsCreated}">
+                          <TextBlock Text="Создана" />
+                        </Border>
+                      </StackPanel>
+                    </Grid>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <TextBlock Text="Предстоящих броней нет"
+                       Classes="muted"
+                       IsVisible="{Binding !HasUpcomingBookings}" />
+          </StackPanel>
+        </Border>
+      </Grid>
+
+      <Border Classes="card">
+        <StackPanel Spacing="12">
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBlock Text="Занятость по типам номеров" Classes="h2" />
+            <TextBlock Grid.Column="1"
+                       Text="{Binding OccupiedRoomsText}"
+                       Classes="muted"
+                       VerticalAlignment="Center" />
+          </Grid>
+
+          <ItemsControl ItemsSource="{Binding RoomTypeStats}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:RoomTypeStatViewModel">
+                <Grid ColumnDefinitions="140,*,80" ColumnSpacing="12" Margin="0,3">
+                  <TextBlock Text="{Binding TypeName}" VerticalAlignment="Center" />
+                  <ProgressBar Grid.Column="1"
+                               Value="{Binding OccupancyPercent}"
+                               Maximum="100"
+                               Height="8"
+                               VerticalAlignment="Center" />
+                  <TextBlock Grid.Column="2"
+                             Text="{Binding OccupancyText}"
+                             Classes="muted"
+                             FontSize="12"
+                             HorizontalAlignment="Right"
+                             VerticalAlignment="Center" />
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

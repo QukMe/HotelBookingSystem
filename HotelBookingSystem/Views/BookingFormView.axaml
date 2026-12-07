@@ -1,0 +1,171 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:HotelsManager.ViewModels"
+             x:Class="HotelsManager.Views.BookingFormView"
+             x:DataType="vm:BookingFormViewModel">
+  <Border Classes="card form-card"
+          MaxWidth="820"
+          MaxHeight="620"
+          HorizontalAlignment="Stretch">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+      <StackPanel Spacing="16">
+        <Grid ColumnDefinitions="*,Auto">
+          <StackPanel Spacing="3">
+            <TextBlock Text="Оформление брони" Classes="h2" />
+            <TextBlock Classes="muted">
+              <Run Text="Номер " />
+              <Run Text="{Binding Room.RoomNumber}" FontWeight="SemiBold" />
+              <Run Text=" · " />
+              <Run Text="{Binding Room.TypeName}" />
+              <Run Text=" · " />
+              <Run Text="{Binding Room.PriceText}" />
+            </TextBlock>
+          </StackPanel>
+
+          <Button Grid.Column="1"
+                  Classes="secondary"
+                  Content="✕"
+                  Padding="12,6"
+                  VerticalAlignment="Top"
+                  Command="{Binding CancelCommand}" />
+        </Grid>
+
+        <Grid ColumnDefinitions="1.35*,1*" ColumnSpacing="20">
+          <StackPanel Spacing="12">
+            <StackPanel Spacing="5">
+              <TextBlock Text="ФИО гостя" Classes="muted" FontSize="12" />
+              <TextBox Text="{Binding GuestName, Mode=TwoWay}"
+                       Watermark="Например, Иван Петров" />
+            </StackPanel>
+
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+              <StackPanel Spacing="5">
+                <TextBlock Text="Email" Classes="muted" FontSize="12" />
+                <TextBox Text="{Binding GuestEmail, Mode=TwoWay}"
+                         Watermark="guest@example.com" />
+              </StackPanel>
+
+              <StackPanel Grid.Column="1" Spacing="5">
+                <TextBlock Text="Телефон" Classes="muted" FontSize="12" />
+                <TextBox Text="{Binding GuestPhone, Mode=TwoWay}"
+                         Watermark="+375 29 000-00-00" />
+              </StackPanel>
+            </Grid>
+
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+              <StackPanel Spacing="5">
+                <TextBlock Text="Заезд" Classes="muted" FontSize="12" />
+                <DatePicker SelectedDate="{Binding CheckIn, Mode=TwoWay}"
+                            HorizontalAlignment="Stretch" />
+              </StackPanel>
+
+              <StackPanel Grid.Column="1" Spacing="5">
+                <TextBlock Text="Выезд" Classes="muted" FontSize="12" />
+                <DatePicker SelectedDate="{Binding CheckOut, Mode=TwoWay}"
+                            HorizontalAlignment="Stretch" />
+              </StackPanel>
+            </Grid>
+
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+              <StackPanel Spacing="5">
+                <TextBlock Text="Тариф" Classes="muted" FontSize="12" />
+                <ComboBox ItemsSource="{Binding PriceStrategies}"
+                          SelectedItem="{Binding SelectedPriceStrategy, Mode=TwoWay}"
+                          HorizontalAlignment="Stretch">
+                  <ComboBox.ItemTemplate>
+                    <DataTemplate>
+                      <TextBlock Text="{Binding Name}" />
+                    </DataTemplate>
+                  </ComboBox.ItemTemplate>
+                </ComboBox>
+              </StackPanel>
+
+              <StackPanel Grid.Column="1" Spacing="5">
+                <TextBlock Text="Скидка" Classes="muted" FontSize="12" />
+                <ComboBox ItemsSource="{Binding DiscountStrategies}"
+                          SelectedItem="{Binding SelectedDiscountStrategy, Mode=TwoWay}"
+                          HorizontalAlignment="Stretch">
+                  <ComboBox.ItemTemplate>
+                    <DataTemplate>
+                      <TextBlock Text="{Binding Name}" />
+                    </DataTemplate>
+                  </ComboBox.ItemTemplate>
+                </ComboBox>
+              </StackPanel>
+            </Grid>
+          </StackPanel>
+
+          <Border Grid.Column="1"
+                  Background="{StaticResource SurfaceMutedBrush}"
+                  CornerRadius="12"
+                  Padding="16">
+            <StackPanel Spacing="10">
+              <TextBlock Text="Расчёт стоимости" Classes="h2" FontSize="16" />
+
+              <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="8">
+                <TextBlock Text="Ночей" Classes="muted" />
+                <TextBlock Grid.Column="1" Text="{Binding NightsText}" HorizontalAlignment="Right" />
+
+                <TextBlock Grid.Row="1" Text="Базовая стоимость" Classes="muted" />
+                <TextBlock Grid.Row="1" Grid.Column="1"
+                           Text="{Binding BaseTotalText}"
+                           HorizontalAlignment="Right" />
+
+                <TextBlock Grid.Row="2" Text="{Binding TariffName}" Classes="muted" />
+                <TextBlock Grid.Row="2" Grid.Column="1"
+                           Text="{Binding TariffAdjustmentText}"
+                           Foreground="{StaticResource WarningBrush}"
+                           HorizontalAlignment="Right" />
+
+                <TextBlock Grid.Row="3" Text="{Binding DiscountName}" Classes="muted" />
+                <TextBlock Grid.Row="3" Grid.Column="1"
+                           Text="{Binding DiscountText}"
+                           Foreground="{StaticResource SuccessBrush}"
+                           HorizontalAlignment="Right" />
+              </Grid>
+
+              <Border Height="1" Background="{StaticResource BorderSoftBrush}" />
+
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Text="Итого" FontWeight="SemiBold" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="1"
+                           Text="{Binding TotalText}"
+                           FontSize="22"
+                           FontWeight="SemiBold"
+                           Foreground="{StaticResource AccentBrush}" />
+              </Grid>
+
+              <TextBlock Text="Цена рассчитана по выбранному тарифу и скидке. Итог округляется до целых Br."
+                         Classes="muted"
+                         FontSize="11"
+                         TextWrapping="Wrap" />
+            </StackPanel>
+          </Border>
+        </Grid>
+
+        <TextBlock Text="{Binding ValidationMessage}"
+                   IsVisible="{Binding HasValidationMessage}"
+                   Foreground="{StaticResource DangerBrush}"
+                   FontSize="12"
+                   TextWrapping="Wrap" />
+
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+          <TextBlock Text="После создания номера на выбранные даты станут недоступны."
+                     Classes="muted"
+                     FontSize="12"
+                     VerticalAlignment="Center"
+                     TextWrapping="Wrap" />
+
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+            <Button Classes="secondary"
+                    Content="Отмена"
+                    Command="{Binding CancelCommand}" />
+            <Button Classes="primary"
+                    Content="Создать бронь"
+                    Command="{Binding CreateCommand}" />
+          </StackPanel>
+        </Grid>
+      </StackPanel>
+    </ScrollViewer>
+  </Border>
+</UserControl>
